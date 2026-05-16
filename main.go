@@ -2,11 +2,13 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
-	"strings"
+
+	"github.com/onyburrous/wcgo/internal/count"
 )
 
 func main() {
@@ -21,24 +23,30 @@ func run(args []string, out io.Writer) error {
 	fs.SetOutput(os.Stderr)
 	top := fs.Int("top", 10, "number of words to print, 0 for all")
 	if err := fs.Parse(args); err != nil {
-		if err == flag.ErrHelp {
+		if errors.Is(err, flag.ErrHelp) {
 			return nil
 		}
 		return err
 	}
 	if fs.NArg() != 1 {
-		return fmt.Errorf("usage: wcgo <file.txt> [--top N]")
+		return errors.New("usage: wcgo <file.txt> [--top N]")
+	}
+	if *top < 0 {
+		return errors.New("--top must be zero or greater")
 	}
 	data, err := os.ReadFile(fs.Arg(0))
 	if err != nil {
 		return err
 	}
-	words := strings.Fields(strings.ToLower(string(data)))
-	counts := make(map[string]int, len(words))
-	for _, word := range words {
-		counts[word]++
+	counts := count.Frequencies(string(data))
+	limit := *top
+	if limit == 0 {
+		limit = -1
 	}
-	fmt.Fprintln(out, len(counts), "unique words")
-	_ = *top
+	for _, entry := range count.Top(counts, limit) {
+		if _, err := fmt.Fprintf(out, "%6d  %s\n", entry.Count, entry.Word); err != nil {
+			return err
+		}
+	}
 	return nil
 }
