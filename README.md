@@ -22,6 +22,7 @@ Go stdlib only, no cgo, one static binary.
 | `-h` | | Print usage and exit 0. |
 
 The only positional argument is the path to a UTF-8 text file.
+`--top 0` is the same as asking for the full table; nothing is truncated.
 
 ## Normalization
 
@@ -38,7 +39,8 @@ The only positional argument is the path to a UTF-8 text file.
     [{"word":"the","count":3},{"word":"end","count":1}]
 
 `GET /words` takes an optional `top` (positive integer). Unknown paths
-return 404, other methods 405, a malformed `top` 400.
+return 404, other methods 405, a malformed `top` 400. The response is a
+JSON array of objects with `word` and `count` keys.
 
 ## Exit codes
 
