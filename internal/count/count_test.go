@@ -51,3 +51,11 @@ func TestTopWithNegativeLimitReturnsEverything(t *testing.T) {
 		t.Fatalf("Top(-1) returned %d entries, want 2", len(got))
 	}
 }
+
+func TestTopLimitBeyondVocabulary(t *testing.T) {
+	counts := map[string]int{"a": 2, "b": 1}
+	got := Top(counts, 25)
+	if len(got) != 2 {
+		t.Fatalf("Top(25) returned %d entries, want 2", len(got))
+	}
+}
